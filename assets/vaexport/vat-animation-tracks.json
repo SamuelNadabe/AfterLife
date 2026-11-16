@@ -1,0 +1,27 @@
+[
+{
+    "name": "Idle",
+    "startFrame": 0,
+    "endFrame": 9,
+    "isLooping": true,
+    "isBlended": true,
+    "isReversed": false,
+    "frameRate": 30
+},{
+    "name": "Walk",
+    "startFrame": 10,
+    "endFrame": 29,
+    "isLooping": true,
+    "isBlended": true,
+    "isReversed": false,
+    "frameRate": 30
+},{
+    "name": "Fall",
+    "startFrame": 30,
+    "endFrame": 59,
+    "isLooping": true,
+    "isBlended": true,
+    "isReversed": false,
+    "frameRate": 30
+}
+]

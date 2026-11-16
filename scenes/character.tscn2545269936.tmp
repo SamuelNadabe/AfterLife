@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://cfji5fbmv8dw0"]
+
+[ext_resource type="Script" uid="uid://slp12w6o1438" path="res://logical/components/walker.gd" id="1_agfs1"]
+[ext_resource type="Script" uid="uid://dk3i8tqlarbeh" path="res://logical/components/gun.gd" id="2_0dpix"]
+[ext_resource type="Script" uid="uid://dix26xpi445nf" path="res://logical/state/walker_state/grounded.gd" id="2_lrhn5"]
+[ext_resource type="PackedScene" uid="uid://4vfb6kt50vn3" path="res://scenes/bullet.tscn" id="3_2hyy3"]
+[ext_resource type="Script" uid="uid://b45nq3u7b3aee" path="res://logical/state/walker_state/walk.gd" id="3_my7n2"]
+[ext_resource type="Script" uid="uid://d245filacyjqp" path="res://logical/components/muzzle_flash.gd" id="4_irmqu"]
+[ext_resource type="Script" uid="uid://bmxwmvhecgxa0" path="res://logical/components/flicker_light.gd" id="5_7eonc"]
+[ext_resource type="Script" uid="uid://wmveawie2oe4" path="res://logical/components/dummy.gd" id="6_50cep"]
+[ext_resource type="Script" uid="uid://bc4t5fmrwbmn1" path="res://logical/components/backpack.gd" id="7_8yvht"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_x1y2y"]
+radius = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lagn4"]
+albedo_color = Color(0.25, 0.5, 1, 1)
+emission_enabled = true
+emission = Color(0.25, 0.5, 1, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_klnei"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8k1v"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ih8y6"]
+material = SubResource("StandardMaterial3D_x8k1v")
+size = Vector3(0.2, 0.2, 0.8)
+
+[node name="Character" type="RigidBody3D" unique_id=218820314 node_paths=PackedStringArray("health", "model", "collision")]
+collision_layer = 2
+collision_mask = 5
+can_sleep = false
+script = ExtResource("1_agfs1")
+move_damp = Vector3(200, 0, 200)
+health = NodePath("Dummy")
+model = NodePath("Model")
+collision = NodePath("CollisionShape3D")
+metadata/_custom_type_script = "uid://slp12w6o1438"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2020631675]
+shape = SubResource("SphereShape3D_x1y2y")
+
+[node name="Model" type="Node3D" parent="." unique_id=910976304]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Model" unique_id=1131040351]
+material_override = SubResource("StandardMaterial3D_lagn4")
+mesh = SubResource("CapsuleMesh_klnei")
+
+[node name="Gun" type="Node3D" parent="Model" unique_id=1171816522 node_paths=PackedStringArray("backpack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.9)
+script = ExtResource("2_0dpix")
+bullet_scene = ExtResource("3_2hyy3")
+backpack = NodePath("../../Backpack")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Model/Gun" unique_id=614386963]
+mesh = SubResource("BoxMesh_ih8y6")
+
+[node name="MuzzleFlash" type="OmniLight3D" parent="Model/Gun" unique_id=903217581 node_paths=PackedStringArray("gun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.7)
+light_color = Color(1, 0.8, 0.4, 1)
+omni_range = 9.0
+script = ExtResource("4_irmqu")
+gun = NodePath("..")
+
+[node name="Lantern" type="OmniLight3D" parent="." unique_id=234091874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+light_color = Color(1, 0.72, 0.45, 1)
+shadow_enabled = true
+omni_range = 15.0
+script = ExtResource("5_7eonc")
+base_energy = 4.0
+
+[node name="Dummy" type="Node" parent="." unique_id=1686426385]
+script = ExtResource("6_50cep")
+invulnerability = 0.5
+
+[node name="Backpack" type="Node" parent="." unique_id=471147295 node_paths=PackedStringArray("health")]
+script = ExtResource("7_8yvht")
+health = NodePath("../Dummy")
+
+[node name="GroundedState" type="Node" parent="." unique_id=2069649344 node_paths=PackedStringArray("walker", "next_states")]
+script = ExtResource("2_lrhn5")
+walker = NodePath("..")
+next_states = [NodePath("../WalkState")]
+is_active = true
+metadata/_custom_type_script = "uid://dix26xpi445nf"
+
+[node name="WalkState" type="Node" parent="." unique_id=5663246 node_paths=PackedStringArray("backpack", "walker")]
+script = ExtResource("3_my7n2")
+move_speed = 500.0
+backpack = NodePath("../Backpack")
+walker = NodePath("..")
+metadata/_custom_type_script = "uid://b45nq3u7b3aee"

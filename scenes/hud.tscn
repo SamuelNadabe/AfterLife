@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://djrqs41tdcbmg"]
+
+[ext_resource type="Script" uid="uid://cdn2h2f3r6yfu" path="res://logical/ui/telemetry.gd" id="1_ahhtf"]
+[ext_resource type="Theme" uid="uid://lkg83wac7aij" path="res://resources/theme.tres" id="1_oo0fn"]
+[ext_resource type="PackedScene" uid="uid://dtku46vyobnke" path="res://scenes/main.tscn" id="3_5ysmq"]
+[ext_resource type="Script" uid="uid://ocw5yuvplmb" path="res://logical/ui/smart_subviweport.gd" id="3_6fi6k"]
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=2006241956]
+follow_viewport_enabled = true
+
+[node name="SmartSubViweport" type="SubViewport" parent="." unique_id=2634041]
+scaling_3d_mode = 5
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+
+[node name="Main" parent="SmartSubViweport" unique_id=676459434 instance=ExtResource("3_5ysmq")]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1077243723]
+visible = false
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=269781150]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Telemetry" type="Label" parent="CanvasLayer/Control" unique_id=526258432]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 50.0
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme = ExtResource("1_oo0fn")
+text = "telemetry"
+script = ExtResource("1_ahhtf")
+metadata/_custom_type_script = "uid://cdn2h2f3r6yfu"
+
+[node name="TextureSubViewport" type="TextureRect" parent="." unique_id=768525170 node_paths=PackedStringArray("sub_viewport")]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_6fi6k")
+sub_viewport = NodePath("../SmartSubViweport")
+metadata/_custom_type_script = "uid://ocw5yuvplmb"
+
+[editable path="SmartSubViweport/Main"]
+[editable path="SmartSubViweport/Main/Character"]
+[editable path="SmartSubViweport/Main/Character/character"]

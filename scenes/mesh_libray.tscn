@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://bpswedyifc6jm"]
+
+[ext_resource type="PackedScene" uid="uid://bo43202ok4qaa" path="res://assets/staris.blend" id="1_uvd7j"]
+[ext_resource type="PackedScene" uid="uid://dad5sofg5ifki" path="res://assets/sidewalk.blend" id="2_4dvkj"]
+[ext_resource type="Material" uid="uid://dlaaa5jo4g7i" path="res://resources/cutout_material.tres" id="2_eiety"]
+[ext_resource type="PackedScene" uid="uid://r0qrtii3y60q" path="res://assets/street.blend" id="2_uvd7j"]
+[ext_resource type="PackedScene" uid="uid://cqmj1ogbga4rl" path="res://assets/wall.blend" id="5_7lygx"]
+
+[node name="MeshLibray" type="Node3D" unique_id=893539774]
+
+[node name="street" parent="." unique_id=2082470274 instance=ExtResource("2_uvd7j")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+
+[node name="street" parent="street" index="0" unique_id=716539369]
+surface_material_override/0 = ExtResource("2_eiety")
+
+[node name="sidewalk" parent="." unique_id=1947482909 instance=ExtResource("2_4dvkj")]
+
+[node name="sidewalk" parent="sidewalk" index="0" unique_id=361887099]
+surface_material_override/0 = ExtResource("2_eiety")
+
+[node name="staris" parent="." unique_id=219258999 instance=ExtResource("1_uvd7j")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+
+[node name="stairs" parent="staris" index="0" unique_id=821652207]
+surface_material_override/0 = ExtResource("2_eiety")
+
+[node name="wall" parent="." unique_id=690800787 instance=ExtResource("5_7lygx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
+
+[node name="wall" parent="wall" index="0" unique_id=1404914194]
+surface_material_override/0 = ExtResource("2_eiety")
+
+[editable path="street"]
+[editable path="sidewalk"]
+[editable path="staris"]
+[editable path="wall"]

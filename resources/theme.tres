@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3 uid="uid://lkg83wac7aij"]
+
+[ext_resource type="FontFile" uid="uid://c78bfxcqokw1o" path="res://assets/silkscreen/Silkscreen-Regular.ttf" id="1_d4nwg"]
+
+[resource]
+Label/fonts/font = ExtResource("1_d4nwg")

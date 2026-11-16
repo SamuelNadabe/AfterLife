@@ -1,0 +1,168 @@
+[gd_scene format=3 uid="uid://cfji5fbmv8dw0"]
+
+[ext_resource type="Script" uid="uid://250q2joq86qt" path="res://logical/components/Walker.cs" id="1_2hyy3"]
+[ext_resource type="PackedScene" uid="uid://b52yiu3816vao" path="res://assets/character.blend" id="2_0dpix"]
+[ext_resource type="Script" uid="uid://bc4t5fmrwbmn1" path="res://logical/components/backpack.gd" id="7_2cgup"]
+[ext_resource type="Script" uid="uid://n631ukmqde58" path="res://logical/state/walker_state/airborne.gd" id="7_irmqu"]
+[ext_resource type="Script" uid="uid://dix26xpi445nf" path="res://logical/state/walker_state/grounded.gd" id="8_7eonc"]
+[ext_resource type="Script" uid="uid://5g7p34s7kdbn" path="res://logical/components/item.gd" id="8_a5ia6"]
+[ext_resource type="Script" uid="uid://d3b3xvpx6nfkt" path="res://logical/components/tools/voxel_tool.gd" id="9_2hyy3"]
+[ext_resource type="Script" uid="uid://dbchg2alvxfik" path="res://logical/state/walker_state/look_state.gd" id="9_50cep"]
+[ext_resource type="Script" uid="uid://b45nq3u7b3aee" path="res://logical/state/walker_state/walk.gd" id="10_8yvht"]
+[ext_resource type="Script" uid="uid://cfshpx7v1yog2" path="res://logical/state/walker_state/jump_state.gd" id="11_lagn4"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2hyy3"]
+friction = 0.0
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0dpix"]
+animation = &"Fall"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2hyy3"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_irmqu"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7eonc"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_50cep"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"is_fall"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_8yvht"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"is_walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lagn4"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"is_fall"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_x8k1v"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"is_idle"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ih8y6"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"is_grounded"
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_8yvht"]
+states/Fall/node = SubResource("AnimationNodeAnimation_0dpix")
+states/Fall/position = Vector2(502, 105.6)
+states/Idle/node = SubResource("AnimationNodeAnimation_2hyy3")
+states/Idle/position = Vector2(311.6, 78.4)
+states/Walk/node = SubResource("AnimationNodeAnimation_irmqu")
+states/Walk/position = Vector2(423.6, 191.20001)
+transitions = ["Start", "Idle", SubResource("AnimationNodeStateMachineTransition_7eonc"), "Idle", "Fall", SubResource("AnimationNodeStateMachineTransition_50cep"), "Idle", "Walk", SubResource("AnimationNodeStateMachineTransition_8yvht"), "Walk", "Fall", SubResource("AnimationNodeStateMachineTransition_lagn4"), "Walk", "Idle", SubResource("AnimationNodeStateMachineTransition_x8k1v"), "Fall", "Idle", SubResource("AnimationNodeStateMachineTransition_ih8y6")]
+graph_offset = Vector2(-70, 54)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85g3d"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_tefeu"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0dpix"]
+radius = 0.35
+height = 1.5
+
+[node name="Character" type="RigidBody3D" unique_id=563909927 node_paths=PackedStringArray("anim")]
+physics_material_override = SubResource("PhysicsMaterial_2hyy3")
+script = ExtResource("1_2hyy3")
+anim = NodePath("AnimationTree")
+metadata/_custom_type_script = "uid://250q2joq86qt"
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=152168622]
+root_node = NodePath("../character")
+tree_root = SubResource("AnimationNodeStateMachine_8yvht")
+anim_player = NodePath("../character/AnimationPlayer")
+parameters/conditions/is_fall = false
+parameters/conditions/is_grounded = false
+parameters/conditions/is_idle = false
+parameters/conditions/is_walk = false
+
+[node name="HandAttachment" type="BoneAttachment3D" parent="." unique_id=1237131996]
+transform = Transform3D(-1.0629292e-06, -2.5331974e-07, -0.99999994, 3.4444844e-07, -0.9999999, 2.8312206e-07, -0.99999684, -3.228887e-07, 8.422496e-07, -0.37500012, 0.5, -1.800606e-07)
+bone_name = "RightHandBone"
+bone_idx = 6
+use_external_skeleton = true
+external_skeleton = NodePath("../character/Armature/Skeleton3D")
+
+[node name="Backpack" type="Marker3D" parent="HandAttachment" unique_id=956021538]
+script = ExtResource("7_2cgup")
+metadata/_custom_type_script = "uid://bc4t5fmrwbmn1"
+
+[node name="Item" type="Node3D" parent="HandAttachment/Backpack" unique_id=690934847]
+script = ExtResource("8_a5ia6")
+metadata/_custom_type_script = "uid://5g7p34s7kdbn"
+
+[node name="Item2" type="Node3D" parent="HandAttachment/Backpack" unique_id=235689696]
+script = ExtResource("9_2hyy3")
+metadata/_custom_type_script = "uid://d3b3xvpx6nfkt"
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HandAttachment/Backpack/Item2" unique_id=979912116]
+transform = Transform3D(0.7071067, 0, 0.7071067, 0, 1, 0, -0.7071067, 0, 0.7071067, 0, 0.25, 0)
+layers = 2
+material_override = SubResource("StandardMaterial3D_85g3d")
+mesh = SubResource("BoxMesh_tefeu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2020631675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("CapsuleShape3D_0dpix")
+
+[node name="character" parent="." unique_id=1875773501 instance=ExtResource("2_0dpix")]
+
+[node name="Skeleton3D" parent="character/Armature" parent_id_path=PackedInt32Array(1875773501, 1144356152) index="0" unique_id=1863346480]
+bones/0/rotation = Quaternion(-0.7071066, 0, 0.70710707, 0)
+bones/1/rotation = Quaternion(-0.7071065, 0, 0.7071072, 0)
+bones/5/rotation = Quaternion(-0.7022083, 0.08308533, 0.7022088, 0.08308564)
+
+[node name="LeftLegBone" parent="character/Armature/Skeleton3D" index="1" unique_id=1317865226]
+transform = Transform3D(-1.0728836e-06, 0, -1, 0, -0.99999994, 0, -1, 0, 9.536743e-07, 0.125, 0.5, 0)
+
+[node name="RightArmBone" parent="character/Armature/Skeleton3D" index="3" unique_id=1840139626]
+transform = Transform3D(-8.344623e-07, -0.2333733, -0.9723872, 5.2898946e-07, -0.97238714, 0.23337331, -0.99999684, -3.5017723e-07, 7.152556e-07, -0.25499997, 1, 0)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=10608864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+visible = false
+layers = 3
+light_color = Color(0.9098039, 0.88235295, 0.68235296, 1)
+light_cull_mask = 4293918723
+shadow_enabled = true
+shadow_blur = 2.0
+shadow_caster_mask = 4293918723
+omni_range = 15.0
+
+[node name="AirborneState" type="Node" parent="." unique_id=922374815]
+script = ExtResource("7_irmqu")
+gravity_damp = Vector3(15, 0, 15)
+is_active = true
+metadata/_custom_type_script = "uid://n631ukmqde58"
+
+[node name="GroundedState" type="Node" parent="." unique_id=231659751 node_paths=PackedStringArray("next_states")]
+script = ExtResource("8_7eonc")
+next_states = [NodePath("../JumpState")]
+is_active = true
+metadata/_custom_type_script = "uid://dix26xpi445nf"
+
+[node name="WalkerLookState" type="Node" parent="." unique_id=925628404]
+script = ExtResource("9_50cep")
+is_active = true
+metadata/_custom_type_script = "uid://dbchg2alvxfik"
+
+[node name="WalkState" type="Node" parent="." unique_id=214798616]
+script = ExtResource("10_8yvht")
+is_active = true
+metadata/_custom_type_script = "uid://b45nq3u7b3aee"
+
+[node name="JumpState" type="Node" parent="." unique_id=1865751555]
+script = ExtResource("11_lagn4")
+jump_froce = 5.0
+metadata/_custom_type_script = "uid://cfshpx7v1yog2"
+
+[editable path="character"]

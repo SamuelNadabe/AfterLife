@@ -1,0 +1,190 @@
+[gd_scene format=3 uid="uid://cfji5fbmv8dw0"]
+
+[ext_resource type="Script" uid="uid://slp12w6o1438" path="res://logical/components/walker.gd" id="1_agfs1"]
+[ext_resource type="PackedScene" uid="uid://b52yiu3816vao" path="res://assets/character.blend" id="2_0dpix"]
+[ext_resource type="Script" uid="uid://n631ukmqde58" path="res://logical/state/walker_state/airborne.gd" id="2_dp8ca"]
+[ext_resource type="Script" uid="uid://dix26xpi445nf" path="res://logical/state/walker_state/grounded.gd" id="2_lrhn5"]
+[ext_resource type="Script" uid="uid://b45nq3u7b3aee" path="res://logical/state/walker_state/walk.gd" id="3_my7n2"]
+[ext_resource type="Script" uid="uid://cfshpx7v1yog2" path="res://logical/state/walker_state/jump_state.gd" id="4_my7n2"]
+[ext_resource type="Script" uid="uid://dbchg2alvxfik" path="res://logical/state/walker_state/look_state.gd" id="5_0lw5n"]
+[ext_resource type="Script" uid="uid://bc4t5fmrwbmn1" path="res://logical/components/backpack.gd" id="7_2cgup"]
+[ext_resource type="Script" uid="uid://5g7p34s7kdbn" path="res://logical/components/item.gd" id="8_a5ia6"]
+[ext_resource type="Script" uid="uid://d3b3xvpx6nfkt" path="res://logical/components/tools/voxel_tool.gd" id="9_2hyy3"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0dpix"]
+animation = &"Fall"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2hyy3"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_irmqu"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7eonc"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_50cep"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"is_fall"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_8yvht"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"is_walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lagn4"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"is_fall"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_x8k1v"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"is_idle"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ih8y6"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"is_grounded"
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_8yvht"]
+states/Fall/node = SubResource("AnimationNodeAnimation_0dpix")
+states/Fall/position = Vector2(502, 105.6)
+states/Idle/node = SubResource("AnimationNodeAnimation_2hyy3")
+states/Idle/position = Vector2(311.6, 78.4)
+states/Walk/node = SubResource("AnimationNodeAnimation_irmqu")
+states/Walk/position = Vector2(423.6, 191.20001)
+transitions = ["Start", "Idle", SubResource("AnimationNodeStateMachineTransition_7eonc"), "Idle", "Fall", SubResource("AnimationNodeStateMachineTransition_50cep"), "Idle", "Walk", SubResource("AnimationNodeStateMachineTransition_8yvht"), "Walk", "Fall", SubResource("AnimationNodeStateMachineTransition_lagn4"), "Walk", "Idle", SubResource("AnimationNodeStateMachineTransition_x8k1v"), "Fall", "Idle", SubResource("AnimationNodeStateMachineTransition_ih8y6")]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85g3d"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_tefeu"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2hyy3"]
+
+[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_klnei"]
+transparency = 1
+albedo_color = Color(0, 0.62377065, 0.94905585, 0.81000006)
+disable_receive_shadows = true
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0dpix"]
+radius = 0.35
+height = 1.5
+
+[node name="Character" type="CharacterBody3D" unique_id=896890090 node_paths=PackedStringArray("anim")]
+collision_layer = 2
+script = ExtResource("1_agfs1")
+anim = NodePath("AnimationTree")
+metadata/_custom_type_script = "uid://slp12w6o1438"
+
+[node name="AirborneState" type="Node" parent="." unique_id=1710773816]
+script = ExtResource("2_dp8ca")
+gravity_damp = Vector3(15, 0, 15)
+is_active = true
+metadata/_custom_type_script = "uid://n631ukmqde58"
+
+[node name="GroundedState" type="Node" parent="." unique_id=2069649344 node_paths=PackedStringArray("next_states")]
+script = ExtResource("2_lrhn5")
+next_states = [NodePath("../JumpState")]
+is_active = true
+metadata/_custom_type_script = "uid://dix26xpi445nf"
+
+[node name="WalkState" type="Node" parent="." unique_id=5663246]
+script = ExtResource("3_my7n2")
+move_force = 40.0
+is_active = true
+metadata/_custom_type_script = "uid://b45nq3u7b3aee"
+
+[node name="WalkerLookState" type="Node" parent="." unique_id=1479198875]
+script = ExtResource("5_0lw5n")
+look_mode = 1
+is_active = true
+metadata/_custom_type_script = "uid://dbchg2alvxfik"
+
+[node name="JumpState" type="Node" parent="." unique_id=997244211]
+script = ExtResource("4_my7n2")
+metadata/_custom_type_script = "uid://cfshpx7v1yog2"
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=152168622]
+root_node = NodePath("../character")
+tree_root = SubResource("AnimationNodeStateMachine_8yvht")
+anim_player = NodePath("../character/AnimationPlayer")
+parameters/conditions/is_fall = true
+parameters/conditions/is_grounded = false
+parameters/conditions/is_idle = false
+parameters/conditions/is_walk = false
+
+[node name="HandAttachment" type="BoneAttachment3D" parent="." unique_id=1237131996]
+transform = Transform3D(0.37504512, -0.26261127, -0.8890306, 0.5735744, 0.81915194, -1.0579824e-06, 0.72824925, -0.50992644, 0.45784763, -0.4929893, 1.4095759, -0.20002145)
+bone_name = "RightHandBone"
+bone_idx = 7
+use_external_skeleton = true
+external_skeleton = NodePath("../character/Armature/Skeleton3D")
+
+[node name="Backpack" type="Marker3D" parent="HandAttachment" unique_id=956021538 node_paths=PackedStringArray("walker")]
+script = ExtResource("7_2cgup")
+walker = NodePath("../..")
+metadata/_custom_type_script = "uid://bc4t5fmrwbmn1"
+
+[node name="Item" type="Node3D" parent="HandAttachment/Backpack" unique_id=690934847]
+script = ExtResource("8_a5ia6")
+metadata/_custom_type_script = "uid://5g7p34s7kdbn"
+
+[node name="Item2" type="Node3D" parent="HandAttachment/Backpack" unique_id=235689696 node_paths=PackedStringArray("voxel_handle_node")]
+script = ExtResource("9_2hyy3")
+voxel_handle_node = NodePath("VoxelHandleMesh")
+metadata/_custom_type_script = "uid://d3b3xvpx6nfkt"
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HandAttachment/Backpack/Item2" unique_id=979912116]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0.25, 0)
+layers = 2
+material_override = SubResource("StandardMaterial3D_85g3d")
+mesh = SubResource("BoxMesh_tefeu")
+
+[node name="VoxelHandleMesh" type="MeshInstance3D" parent="HandAttachment/Backpack/Item2" unique_id=1412041668]
+transform = Transform3D(0.9110037, -0.32601097, -0.252561, 0.40557894, 0.8191521, 0.4055776, 0.0746603, -0.4719177, 0.8784739, -0.7612455, 2.0239403, -0.5216913)
+top_level = true
+layers = 2
+mesh = SubResource("BoxMesh_2hyy3")
+surface_material_override/0 = SubResource("ORMMaterial3D_klnei")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2020631675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("CapsuleShape3D_0dpix")
+
+[node name="character" parent="." unique_id=1875773501 instance=ExtResource("2_0dpix")]
+
+[node name="Skeleton3D" parent="character/Armature" parent_id_path=PackedInt32Array(1875773501, 298627749) index="0" unique_id=1975326006]
+bones/0/rotation = Quaternion(-0.6943074, -0.13392836, 0.6943081, 0.13392825)
+bones/1/rotation = Quaternion(-0.69430745, 0.1339284, 0.69430804, -0.13392828)
+bones/4/rotation = Quaternion(-0.13846791, 2.44386e-25, -2.8986778e-17, 0.99036694)
+bones/5/rotation = Quaternion(-0.31354526, -0.84152436, 0.06589371, 0.43495333)
+bones/6/rotation = Quaternion(-0.059802003, -0.46294647, 0.31330052, 0.82701087)
+
+[node name="LeftLegBone" parent="character/Armature/Skeleton3D" index="0" unique_id=726663091]
+transform = Transform3D(-1.0728836e-06, -4.470348e-08, -1, 0.3719498, -0.92825276, -3.427267e-07, -0.9282528, -0.37194976, 1.013279e-06, 0.125, 0.5, 0)
+
+[node name="RightLegBone" parent="character/Armature/Skeleton3D" index="1" unique_id=1817271285]
+transform = Transform3D(-8.34465e-07, 0, -1, -0.3719499, -0.92825276, 3.2782555e-07, -0.9282528, 0.37194988, 7.748604e-07, -0.125, 0.5, 0)
+
+[node name="HeadBone" parent="character/Armature/Skeleton3D" index="2" unique_id=966898309]
+transform = Transform3D(1, 5.741509e-17, 8.027478e-18, -5.741509e-17, 0.9616533, 0.27426806, 8.027476e-18, -0.27426806, 0.9616533, 0, 1, 0)
+
+[node name="LeftArmBone" parent="character/Armature/Skeleton3D" index="3" unique_id=494942035]
+transform = Transform3D(-0.4250113, 0.4703905, -0.77336884, 0.58503485, 0.79469496, 0.16185272, 0.6907281, -0.3836574, -0.61294734, 0.25, 1, 0)
+
+[node name="RightArmBone" parent="character/Armature/Skeleton3D" index="4" unique_id=808932277]
+transform = Transform3D(0.3750454, -0.46283558, -0.80319554, 0.5735743, 0.79653287, -0.19116893, 0.72824925, -0.38899654, 0.56420845, -0.25499997, 1, 0)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=10608864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+light_color = Color(0.9098039, 0.88235295, 0.68235296, 1)
+light_cull_mask = 4293918723
+shadow_enabled = true
+shadow_blur = 2.0
+shadow_caster_mask = 4293918723
+omni_range = 15.0
+
+[editable path="character"]

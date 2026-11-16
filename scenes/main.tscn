@@ -1,0 +1,349 @@
+[gd_scene format=3 uid="uid://dtku46vyobnke"]
+
+[ext_resource type="PackedScene" uid="uid://cfji5fbmv8dw0" path="res://scenes/character.tscn" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://bttj5trs5652d" path="res://logical/components/day_cycle.gd" id="1_tipki"]
+[ext_resource type="Script" uid="uid://cw1c50g2466u0" path="res://logical/components/orbital_camera.gd" id="2_0wfyh"]
+[ext_resource type="Shader" uid="uid://da0djccts45jg" path="res://resources/shaders/s.gdshader" id="4_85g3d"]
+[ext_resource type="Texture2D" uid="uid://bn1m4exf840pv" path="res://assets/textures/voxel_texture.png" id="5_choun"]
+[ext_resource type="Script" uid="uid://b3jyiyu6rx1q6" path="res://logical/user/user_walker_controller.gd" id="6_o6xl0"]
+[ext_resource type="Script" uid="uid://0bjamnyur2dw" path="res://logical/components/VoxelFlowField3D.cs" id="7_o6xl0"]
+[ext_resource type="Script" uid="uid://cwmnvfcxxmp8k" path="res://logical/components/test.gd" id="8_tipki"]
+[ext_resource type="ArrayMesh" uid="uid://cp27v3ies4k67" path="res://assets/3d_arrow.tres" id="14_a8y0u"]
+
+[sub_resource type="Animation" id="Animation_tipki"]
+resource_name = "DayAndNight"
+length = 10.0
+step = 0.5
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("WorldDirectionalLight")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.5, 1, -0.087155744, 0, 0, 0.9961947, 1, 1, -0.17364818, 0, 0, 0.9848077, 5, 1, -0.70710677, 0, 0, 0.70710677, 10, 1, 1, 0, 0, -4.371139e-08)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("WorldDirectionalLight:light_color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 5, 10),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 0.61960787, 0.3254902, 1), Color(0.96466744, 0.784493, 0.61521703, 1), Color(0.9098039, 0.3647059, 0.23137255, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("WorldDirectionalLight:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 5, 10),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.7, 0.4, 0.4]
+}
+
+[sub_resource type="Animation" id="Animation_choun"]
+resource_name = "NightToDay"
+length = 10.0
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("WorldDirectionalLight")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 5, 1, -0.70710677, 0, 0, 0.70710677, 10, 1, 1, 0, 0, 7.54979e-08)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("WorldDirectionalLight:light_color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.43137255, 0.57254905, 0.8392157, 1), Color(0.43137255, 0.57254905, 0.8392157, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("WorldDirectionalLight:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.18, 0.18]
+}
+
+[sub_resource type="Animation" id="Animation_85g3d"]
+length = 0.001
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("WorldDirectionalLight")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, -0.5, 0, 0, 0.8660254)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("WorldDirectionalLight:light_energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("WorldDirectionalLight:light_color")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 0.99215686, 0.9607843, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_choun"]
+_data = {
+&"DayToNight": SubResource("Animation_tipki"),
+&"NightToDay": SubResource("Animation_choun"),
+&"RESET": SubResource("Animation_85g3d")
+}
+
+[sub_resource type="Environment" id="Environment_dnhof"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.5529412, 0.65882355, 0.8392157, 1)
+ambient_light_energy = 0.2
+tonemap_mode = 2
+ssao_radius = 3.0
+ssao_intensity = 3.0
+fog_mode = 1
+fog_density = 2.805
+fog_depth_end = 300.0
+volumetric_fog_albedo = Color(0.043137256, 0.105882354, 0.16078432, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ya4ey"]
+render_priority = 0
+shader = ExtResource("4_85g3d")
+shader_parameter/albedo_texture = ExtResource("5_choun")
+shader_parameter/ao_strength = 0.30000001425
+shader_parameter/ao_shadow_tint = Color(0.05, 0.06, 0.1, 1)
+shader_parameter/ao_steps = 3.0
+shader_parameter/pixels_per_block = 32.0
+
+[sub_resource type="ZN_FastNoiseLite" id="ZN_FastNoiseLite_tefeu"]
+
+[sub_resource type="Curve" id="Curve_tefeu"]
+_data = [Vector2(0, 0), 0.0, 4.1470537, 0, 1, Vector2(0.08529946, 0.35374147), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.375, 0.0, 1, 0]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_tbgi4"]
+_data = [Vector2(0, 0), 0.0, 1.0, 0, 1, Vector2(1, 1), 1.0, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="ZN_FastNoiseLite" id="ZN_FastNoiseLite_85g3d"]
+seed = 128
+
+[sub_resource type="VoxelGeneratorGraph" id="VoxelGeneratorGraph_o6xl0"]
+graph_data = {
+"connections": [[6, 0, 10, 0], [39, 0, 40, 0], [38, 0, 40, 2], [3, 0, 6, 1], [3, 0, 18, 1], [2, 0, 38, 1], [18, 0, 39, 2], [10, 0, 38, 0], [40, 0, 29, 0], [1, 0, 6, 0], [1, 0, 18, 0]],
+"nodes": {
+"1": {
+"auto_connect": false,
+"gui_position": Vector2(440, 50),
+"type": "InputX"
+},
+"10": {
+"auto_connect": false,
+"b": 5.0,
+"gui_position": Vector2(820, 40),
+"type": "Multiply"
+},
+"18": {
+"auto_connect": true,
+"gui_position": Vector2(576, -48),
+"name": &"PhytoZombieBiome",
+"noise": SubResource("ZN_FastNoiseLite_85g3d"),
+"type": "FastNoise2D"
+},
+"2": {
+"auto_connect": false,
+"gui_position": Vector2(816, 240),
+"type": "InputY"
+},
+"29": {
+"auto_connect": false,
+"gui_position": Vector2(1456, -64),
+"type": "OutputType"
+},
+"3": {
+"auto_connect": false,
+"gui_position": Vector2(448, 160),
+"type": "InputZ"
+},
+"33": {
+"auto_connect": false,
+"curve": SubResource("Curve_tbgi4"),
+"gui_position": Vector2(1162.3815, -145.29768),
+"type": "Curve",
+"x": 0.0
+},
+"35": {
+"auto_connect": false,
+"curve": SubResource("Curve_tefeu"),
+"gui_position": Vector2(1472, 32),
+"type": "Curve",
+"x": 0.0
+},
+"38": {
+"auto_connect": false,
+"gui_position": Vector2(976, 128),
+"type": "Add"
+},
+"39": {
+"a": 1.0,
+"auto_connect": false,
+"b": 2.0,
+"gui_position": Vector2(965.153, -61.868782),
+"threshold": 0.0,
+"type": "Select"
+},
+"40": {
+"auto_connect": false,
+"b": 0.0,
+"gui_position": Vector2(1216, -16),
+"threshold": 0.0,
+"type": "Select"
+},
+"6": {
+"auto_connect": true,
+"gui_position": Vector2(576, 80),
+"name": &"NormalBiome",
+"noise": SubResource("ZN_FastNoiseLite_tefeu"),
+"type": "FastNoise2D"
+}
+},
+"version": 2
+}
+
+[sub_resource type="VoxelBlockyModelEmpty" id="VoxelBlockyModelEmpty_aqcf5"]
+
+[sub_resource type="VoxelBlockyModelCube" id="VoxelBlockyModelCube_tefeu"]
+atlas_size_in_tiles = Vector2i(2, 2)
+tile_left = Vector2i(0, 1)
+tile_right = Vector2i(0, 1)
+tile_back = Vector2i(0, 1)
+tile_front = Vector2i(0, 1)
+
+[sub_resource type="VoxelBlockyModelCube" id="VoxelBlockyModelCube_ya4ey"]
+atlas_size_in_tiles = Vector2i(2, 2)
+tile_left = Vector2i(1, 0)
+tile_right = Vector2i(1, 0)
+tile_bottom = Vector2i(1, 0)
+tile_top = Vector2i(1, 0)
+tile_back = Vector2i(1, 0)
+tile_front = Vector2i(1, 0)
+
+[sub_resource type="VoxelBlockyLibrary" id="VoxelBlockyLibrary_smlp6"]
+models = Array[VoxelBlockyModel]([SubResource("VoxelBlockyModelEmpty_aqcf5"), SubResource("VoxelBlockyModelCube_tefeu"), SubResource("VoxelBlockyModelCube_ya4ey")])
+
+[sub_resource type="VoxelMesherBlocky" id="VoxelMesherBlocky_nu8b5"]
+library = SubResource("VoxelBlockyLibrary_smlp6")
+
+[sub_resource type="MultiMesh" id="MultiMesh_klnei"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("14_a8y0u")
+buffer = PackedFloat32Array(0, 8e-45, 1e-45, 0, 1e-44, 8e-45, 1e-45, 7e-45, 3e-45, 1e-45, 8e-45, 7e-45)
+
+[node name="Main" type="Node3D" unique_id=676459434]
+
+[node name="DayCycle" type="AnimationPlayer" parent="." unique_id=1350957574]
+libraries/ = SubResource("AnimationLibrary_choun")
+script = ExtResource("1_tipki")
+is_day = true
+metadata/_custom_type_script = "uid://bttj5trs5652d"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2079141668]
+environment = SubResource("Environment_dnhof")
+
+[node name="WorldDirectionalLight" type="DirectionalLight3D" parent="." unique_id=1520780996]
+transform = Transform3D(1, 0, 0, 0, 0.49999997, 0.86602545, 0, -0.86602545, 0.49999997, 0, 0, 0)
+light_color = Color(1, 0.99215686, 0.9607843, 1)
+light_cull_mask = 4293918723
+shadow_enabled = true
+shadow_blur = 0.0
+shadow_caster_mask = 4293918723
+sky_mode = 1
+
+[node name="Character" parent="." unique_id=1789418283 instance=ExtResource("1_o5qli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3796139, 0)
+
+[node name="Backpack" parent="Character/HandAttachment" parent_id_path=PackedInt32Array(1789418283, 1237131996) index="0" unique_id=956021538]
+item_idx = 1
+
+[node name="OmniLight3D" parent="Character" index="4" unique_id=10608864]
+light_color = Color(0.9372549, 0.8901961, 0.6156863, 1)
+
+[node name="Camera3D" type="Camera3D" parent="Character" unique_id=1266929519]
+transform = Transform3D(-0.5885052, -0.51968956, 0.6193419, 0, 0.76604444, 0.6427876, -0.80849344, 0.37828383, -0.45082113, 15.483548, 16.069689, -11.270528)
+current = true
+fov = 35.0
+size = 15.0
+script = ExtResource("2_0wfyh")
+offset = Vector3(0, 0, 25)
+angle = Vector3(-40, 126.051, 0)
+metadata/_custom_type_script = "uid://cw1c50g2466u0"
+
+[node name="VoxelViewer" type="VoxelViewer" parent="Character/Camera3D" unique_id=1363413526]
+transform = Transform3D(1, -2.9802322e-08, 0, 0, 1, 1.4901161e-08, -2.9802322e-08, 1.4901161e-08, 1, 0, 0, 0)
+
+[node name="VoxelTerrain" type="VoxelTerrain" parent="." unique_id=1692680512]
+bounds = AABB(-128, -128, -128, 256, 256, 256)
+max_view_distance = 64
+material_override = SubResource("ShaderMaterial_ya4ey")
+generator = SubResource("VoxelGeneratorGraph_o6xl0")
+mesher = SubResource("VoxelMesherBlocky_nu8b5")
+render_layers_mask = 3
+
+[node name="UserWalkerController" type="Node" parent="." unique_id=1010003576 node_paths=PackedStringArray("backpack", "camera", "walker")]
+script = ExtResource("6_o6xl0")
+camera_rotate_speed = 50.0
+backpack = NodePath("../Character/HandAttachment/Backpack")
+camera = NodePath("../Character/Camera3D")
+walker = NodePath("../Character")
+metadata/_custom_type_script = "uid://b3jyiyu6rx1q6"
+
+[node name="VoxelFlowField3D" type="Node3D" parent="." unique_id=1191635622 node_paths=PackedStringArray("DebugArrowsMultiMesh")]
+script = ExtResource("7_o6xl0")
+TerrainPath = NodePath("../VoxelTerrain")
+DebugArrowsMultiMesh = NodePath("../MultiMeshInstance3D")
+ShowDebugArrows = false
+metadata/_custom_type_script = "uid://0bjamnyur2dw"
+
+[node name="Test" type="Node" parent="." unique_id=1826020862 node_paths=PackedStringArray("flow", "walker")]
+script = ExtResource("8_tipki")
+flow = NodePath("../VoxelFlowField3D")
+walker = NodePath("../Character")
+tick_rate = 0.5
+metadata/_custom_type_script = "uid://cwmnvfcxxmp8k"
+
+[node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="." unique_id=709252602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+multimesh = SubResource("MultiMesh_klnei")
+
+[editable path="Character"]
+[editable path="Character/character"]
