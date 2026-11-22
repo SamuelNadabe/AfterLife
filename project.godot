@@ -15,18 +15,15 @@ run/main_scene="uid://djrqs41tdcbmg"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 boot_splash/bg_color=Color(0.04, 0.05, 0.07, 1)
 
-[autoload]
-
-NetworkManager="*uid://dq5lsv5e711bf"
-
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/size/mode=3
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep_width"
+window/stretch/aspect="expand"
 window/vsync/vsync_mode=2
 window/scale=1.0
 

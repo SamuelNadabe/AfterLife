@@ -8,13 +8,11 @@ class_name UserWalkerController extends Node
 static var FIX_MOUSE_POS: Vector2
 
 func _input(_event: InputEvent) -> void:
-	if not get_parent().is_multiplayer_authority(): return
-	
 	if walker:
-		walker.MoveDirection.x = Input.get_axis('move_left', 'move_right')
-		walker.MoveDirection.y = int(Input.is_action_pressed('jump'))
-		walker.MoveDirection.z = Input.get_axis('move_forward', 'move_back')
-		walker.MoveDirection = walker.MoveDirection.rotated(Vector3.UP, deg_to_rad(camera.angle.y))
+		walker.move_direction.x = Input.get_axis('move_left', 'move_right')
+		walker.move_direction.y = int(Input.is_action_pressed('jump'))
+		walker.move_direction.z = Input.get_axis('move_forward', 'move_back')
+		walker.move_direction = walker.move_direction.rotated(Vector3.UP, deg_to_rad(camera.angle.y))
 		
 	if backpack:
 		backpack.item_idx += Input.get_axis('back_item', 'next_item')
@@ -24,8 +22,6 @@ func _input(_event: InputEvent) -> void:
 				camera.angle.y -= (_event.relative.x + _event.relative.y) * camera_rotate_speed * 0.05 * get_process_delta_time()
 	
 func _process(delta: float) -> void:
-	if not get_parent().is_multiplayer_authority(): return
-	
 	if Input.is_action_just_pressed('rotate_camera'):
 		FIX_MOUSE_POS = get_viewport().get_mouse_position()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

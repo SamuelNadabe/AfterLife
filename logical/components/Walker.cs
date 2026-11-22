@@ -3,141 +3,97 @@ using Godot;
 [GlobalClass]
 public partial class Walker : RigidBody3D
 {
-	[Export] public AnimationPlayer Animation { get; set; }
+	[Export] 
+	public AnimationTree anim { get; set; }
 
-	[ExportGroup("Move")]
-	[Export] public float MoveForce { get; set; } = 40f;
-	[Export] public float JumpImpulse { get; set; } = 5.5f;
-	[Export] public float LookSpeed { get; set; } = 10f;
-	[Export] public float Damp { get; set; } = 10f;
+	public Vector3 move_direction { get; set; } = Vector3.Zero;
+	public Vector3 look_direction { get; set; } = Vector3.Zero;
 
-	[ExportGroup("Auto Jump")]
-	[Export] public bool AutoJump { get; set; } = true;
-	[Export] public float BlockHeight { get; set; } = 1.0f;
-	[Export] public float CheckDistance { get; set; } = 0.7f;
+	public bool floor_stop_on_slope { get; set; } = true;
+	public bool floor_constant_speed { get; set; } = true;
+	public float floor_snap_length { get; set; } = 0.3f;
+	static double FLOOR_MIN_DOT { get; set; } = 0.5;
 
-	public Vector3 MoveDirection { get; set; }
-	public Vector3 LookDirection { get; set; }
-
-	private const float MinFloorNormalY = 0.5f;
-	private const float RayHeightOffset = 0.2f;
-
-	private bool _isOnFloor;
-	private bool _jumpPending;
-	private PhysicsRayQueryParameters3D _rayQuery;
-
-	private Vector3 FlatMoveDir => Flatten(MoveDirection);
+	// Variável interna para guardar o estado do chão
+	private bool _is_on_floor = false;
 
 	public override void _Ready()
 	{
-		LockRotation = true;
-		ContactMonitor = true;
-		MaxContactsReported = 4;
-		CanSleep = false;
-		PhysicsMaterialOverride = new PhysicsMaterial { Friction = 0f };
+		floor_stop_on_slope  = true;
+		floor_constant_speed = true;
+		floor_snap_length    = 0.3f;
 
-		_rayQuery = new PhysicsRayQueryParameters3D { Exclude = [GetRid()] };
+		AxisLockAngularX = true;
+		AxisLockAngularY = true;
+		AxisLockAngularZ = true;
+
+		// GravityScale = 0f;
+
+		// Precisamos habilitar os contatos para que o RigidBody3D reporte as colisões
+		ContactMonitor      = true;
+		MaxContactsReported = 12; // 5 é um bom número para detectar chão e paredes ao mesmo tempo
 	}
 
+	// Usamos _IntegrateForces para ter acesso direto e preciso aos dados da física (contatos)
 	public override void _IntegrateForces(PhysicsDirectBodyState3D state)
 	{
-		UpdateFloorState(state);
-		ProcessJump(state);
-		ProcessRotation(state);
-	}
-
-	// --- Sensores ---
-
-	public bool IsOnFloor() => _isOnFloor;
-	public bool WantMove() => FlatMoveDir != Vector3.Zero;
-	public bool WantJump() => MoveDirection.Y > 0f;
-
-	public bool CanAutoJump()
-	{
-		if (!AutoJump) return false;
-
-		Vector3 dir = FlatMoveDir;
-		return dir != Vector3.Zero
-			&& HasObstacleAt(RayHeightOffset, dir)
-			&& !HasObstacleAt(BlockHeight + RayHeightOffset, dir);
-	}
-
-	// --- Ações ---
-
-	public void Move()
-	{
-		Vector3 dir = FlatMoveDir;
-		if (dir != Vector3.Zero)
-			ApplyCentralForce(dir * MoveForce);
-	}
-
-	public void Jump() => _jumpPending = true;
-
-	public void ApplyDamp(float scale = 1f)
-	{
-		Vector3 horizontalVel = new(LinearVelocity.X, 0f, LinearVelocity.Z);
-		ApplyCentralForce(horizontalVel * (-Damp * scale));
-	}
-
-
-	public void PlayAnimation(string animationName)
-	{
-		if (Animation == null) return;
-		if (Animation.CurrentAnimation == animationName && Animation.IsPlaying()) return;
-
-		Animation.Play(animationName);
-	}
-
-	// --- Física & Helpers ---
-
-	private void UpdateFloorState(PhysicsDirectBodyState3D state)
-	{
-		_isOnFloor = false;
-		if (state.LinearVelocity.Y >= JumpImpulse * 0.5f) return;
+		_is_on_floor = false; // Resetamos o estado a cada frame de física
 
 		for (int i = 0; i < state.GetContactCount(); i++)
 		{
-			if (state.GetContactLocalNormal(i).Y >= MinFloorNormalY)
-			{
-				_isOnFloor = true;
-				break;
+			// Pega a "normal" da superfície em que tocamos (ex: chão plano = vetor apontando para cima)
+			Vector3 normal = state.GetContactLocalNormal(i);
+
+			// Se o ângulo for menor ou igual ao limite que definimos (50 graus), consideramos como chão!
+			if (normal.Y >= FLOOR_MIN_DOT) {
+				_is_on_floor = true;
 			}
 		}
 	}
 
-	private void ProcessJump(PhysicsDirectBodyState3D state)
+	public override void _PhysicsProcess(double delta)
 	{
-		if (!_jumpPending) return;
-
-		_jumpPending = false;
-		_isOnFloor = false;
-
-		float downwardVel = Mathf.Min(state.LinearVelocity.Y, 0f);
-		state.ApplyCentralImpulse(Vector3.Up * Mass * (JumpImpulse - downwardVel));
+		move_and_slide();
 	}
 
-	private void ProcessRotation(PhysicsDirectBodyState3D state)
+	public bool move_and_slide()
 	{
-		Vector3 look = Flatten(LookDirection);
-		if (look == Vector3.Zero) return;
-
-		float weight = 1f - Mathf.Exp(-LookSpeed * state.Step);
-		Transform3D transform = state.Transform;
-		transform.Basis = transform.Basis.Slerp(Basis.LookingAt(look, Vector3.Up), weight);
-		state.Transform = transform;
+		return false; 
 	}
 
-	private bool HasObstacleAt(float heightOffset, Vector3 dir)
+	// Função que substitui a nativa do CharacterBody3D
+	public bool is_on_floor()
 	{
-		Vector3 origin = GlobalPosition + Vector3.Up * heightOffset;
-		_rayQuery.From = origin;
-		_rayQuery.To = origin + dir * CheckDistance;
-		return GetWorld3D().DirectSpaceState.IntersectRay(_rayQuery).Count > 0;
+		return _is_on_floor;
 	}
 
-	private static Vector3 Flatten(Vector3 v)
+	public void look(float turn_speed, float delta)
 	{
-		v.Y = 0f;
-		return v.IsZeroApprox() ? Vector3.Zero : v.Normalized();
+		if (look_direction.IsZeroApprox()) return;
+		
+		Vector3 dir = look_direction.Normalized();
+		dir.Y = 0f;
+		
+		if (dir.IsZeroApprox()) return;
+		
+		Basis targetBasis = Basis.LookingAt(dir, Vector3.Up);
+		Transform3D transform = Transform;
+		transform.Basis = transform.Basis.Slerp(targetBasis, turn_speed * delta);
+		Transform = transform;
+	}
+
+	public void move(float move_force, float delta)
+	{
+		if (move_direction.IsZeroApprox()) return;
+		
+		Vector3 dir = move_direction.Normalized();
+		dir.Y = 0f;
+		
+		ApplyCentralForce(dir * move_force);
+	}
+
+	public void apply_damp(Vector3 damp)
+	{
+		ApplyCentralForce(-LinearVelocity * damp);
 	}
 }

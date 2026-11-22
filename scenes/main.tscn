@@ -1,9 +1,13 @@
 [gd_scene format=3 uid="uid://dtku46vyobnke"]
 
+[ext_resource type="PackedScene" uid="uid://cfji5fbmv8dw0" path="res://scenes/character.tscn" id="1_o5qli"]
 [ext_resource type="Script" uid="uid://bttj5trs5652d" path="res://logical/components/day_cycle.gd" id="1_tipki"]
-[ext_resource type="Shader" uid="uid://da0djccts45jg" path="res://resources/shaders/world_space.gdshader" id="4_85g3d"]
+[ext_resource type="Script" uid="uid://cw1c50g2466u0" path="res://logical/components/orbital_camera.gd" id="2_0wfyh"]
+[ext_resource type="Shader" uid="uid://da0djccts45jg" path="res://resources/shaders/s.gdshader" id="4_85g3d"]
 [ext_resource type="Texture2D" uid="uid://bn1m4exf840pv" path="res://assets/textures/voxel_texture.png" id="5_choun"]
+[ext_resource type="Script" uid="uid://b3jyiyu6rx1q6" path="res://logical/user/user_walker_controller.gd" id="6_o6xl0"]
 [ext_resource type="Script" uid="uid://0bjamnyur2dw" path="res://logical/components/VoxelFlowField3D.cs" id="7_o6xl0"]
+[ext_resource type="Script" uid="uid://cwmnvfcxxmp8k" path="res://logical/components/test.gd" id="8_tipki"]
 [ext_resource type="ArrayMesh" uid="uid://cp27v3ies4k67" path="res://assets/3d_arrow.tres" id="14_a8y0u"]
 
 [sub_resource type="Animation" id="Animation_tipki"]
@@ -27,7 +31,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 5, 10),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Color(1, 0.61960787, 0.3254902, 1), Color(0.9647059, 0.78431374, 0.6156863, 1), Color(0.9098039, 0.3647059, 0.23137255, 1)]
+"values": [Color(1, 0.61960787, 0.3254902, 1), Color(0.96466744, 0.784493, 0.61521703, 1), Color(0.9098039, 0.3647059, 0.23137255, 1)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -120,11 +124,9 @@ _data = {
 
 [sub_resource type="Environment" id="Environment_dnhof"]
 background_mode = 1
-background_color = Color(0.43529412, 0.65882355, 0.8627451, 1)
-ambient_light_source = 3
+ambient_light_source = 2
 ambient_light_color = Color(0.5529412, 0.65882355, 0.8392157, 1)
 ambient_light_energy = 0.2
-reflected_light_source = 2
 tonemap_mode = 2
 ssao_radius = 3.0
 ssao_intensity = 3.0
@@ -139,6 +141,7 @@ shader = ExtResource("4_85g3d")
 shader_parameter/albedo_texture = ExtResource("5_choun")
 shader_parameter/ao_strength = 0.30000001425
 shader_parameter/ao_shadow_tint = Color(0.05, 0.06, 0.1, 1)
+shader_parameter/ao_steps = 3.0
 shader_parameter/pixels_per_block = 32.0
 
 [sub_resource type="ZN_FastNoiseLite" id="ZN_FastNoiseLite_tefeu"]
@@ -268,10 +271,6 @@ buffer = PackedFloat32Array(0, 8e-45, 1e-45, 0, 1e-44, 8e-45, 1e-45, 7e-45, 3e-4
 
 [node name="Main" type="Node3D" unique_id=676459434]
 
-[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=778872529]
-_spawnable_scenes = PackedStringArray("uid://cfji5fbmv8dw0")
-spawn_path = NodePath("../Players")
-
 [node name="DayCycle" type="AnimationPlayer" parent="." unique_id=1350957574]
 libraries/ = SubResource("AnimationLibrary_choun")
 script = ExtResource("1_tipki")
@@ -290,6 +289,28 @@ shadow_blur = 0.0
 shadow_caster_mask = 4293918723
 sky_mode = 1
 
+[node name="Character" parent="." unique_id=1789418283 instance=ExtResource("1_o5qli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3796139, 0)
+
+[node name="Backpack" parent="Character/HandAttachment" parent_id_path=PackedInt32Array(1789418283, 1237131996) index="0" unique_id=956021538]
+item_idx = 1
+
+[node name="OmniLight3D" parent="Character" index="4" unique_id=10608864]
+light_color = Color(0.9372549, 0.8901961, 0.6156863, 1)
+
+[node name="Camera3D" type="Camera3D" parent="Character" unique_id=1266929519]
+transform = Transform3D(-0.5885052, -0.51968956, 0.6193419, 0, 0.76604444, 0.6427876, -0.80849344, 0.37828383, -0.45082113, 15.483548, 16.069689, -11.270528)
+current = true
+fov = 35.0
+size = 15.0
+script = ExtResource("2_0wfyh")
+offset = Vector3(0, 0, 25)
+angle = Vector3(-40, 126.051, 0)
+metadata/_custom_type_script = "uid://cw1c50g2466u0"
+
+[node name="VoxelViewer" type="VoxelViewer" parent="Character/Camera3D" unique_id=1363413526]
+transform = Transform3D(1, -2.9802322e-08, 0, 0, 1, 1.4901161e-08, -2.9802322e-08, 1.4901161e-08, 1, 0, 0, 0)
+
 [node name="VoxelTerrain" type="VoxelTerrain" parent="." unique_id=1692680512]
 bounds = AABB(-128, -128, -128, 256, 256, 256)
 max_view_distance = 64
@@ -297,7 +318,14 @@ material_override = SubResource("ShaderMaterial_ya4ey")
 generator = SubResource("VoxelGeneratorGraph_o6xl0")
 mesher = SubResource("VoxelMesherBlocky_nu8b5")
 render_layers_mask = 3
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.2629223, 0)
+
+[node name="UserWalkerController" type="Node" parent="." unique_id=1010003576 node_paths=PackedStringArray("backpack", "camera", "walker")]
+script = ExtResource("6_o6xl0")
+camera_rotate_speed = 50.0
+backpack = NodePath("../Character/HandAttachment/Backpack")
+camera = NodePath("../Character/Camera3D")
+walker = NodePath("../Character")
+metadata/_custom_type_script = "uid://b3jyiyu6rx1q6"
 
 [node name="VoxelFlowField3D" type="Node3D" parent="." unique_id=1191635622 node_paths=PackedStringArray("DebugArrowsMultiMesh")]
 script = ExtResource("7_o6xl0")
@@ -306,14 +334,16 @@ DebugArrowsMultiMesh = NodePath("../MultiMeshInstance3D")
 ShowDebugArrows = false
 metadata/_custom_type_script = "uid://0bjamnyur2dw"
 
+[node name="Test" type="Node" parent="." unique_id=1826020862 node_paths=PackedStringArray("flow", "walker")]
+script = ExtResource("8_tipki")
+flow = NodePath("../VoxelFlowField3D")
+walker = NodePath("../Character")
+tick_rate = 0.5
+metadata/_custom_type_script = "uid://cwmnvfcxxmp8k"
+
 [node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="." unique_id=709252602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 multimesh = SubResource("MultiMesh_klnei")
 
-[node name="Players" type="Node" parent="." unique_id=475553236]
-
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1687673727]
-transform = Transform3D(0.8660254, -0.25, 0.43301266, 0, 0.8660254, 0.49999997, -0.5, -0.4330127, 0.74999994, 0, 8.2281685, -25)
-fov = 30.0
-
-[node name="VoxelViewer" type="VoxelViewer" parent="Camera3D" unique_id=379920997]
+[editable path="Character"]
+[editable path="Character/character"]
