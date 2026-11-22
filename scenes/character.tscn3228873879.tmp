@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://cfji5fbmv8dw0"]
+
+[ext_resource type="Script" uid="uid://slp12w6o1438" path="res://logical/components/walker.gd" id="1_agfs1"]
+[ext_resource type="Script" uid="uid://dix26xpi445nf" path="res://logical/state/walker_state/grounded.gd" id="2_lrhn5"]
+[ext_resource type="Script" uid="uid://b45nq3u7b3aee" path="res://logical/state/walker_state/walk.gd" id="3_my7n2"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7pfmu"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85g3d"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_klnei"]
+
+[node name="Character" type="RigidBody3D" unique_id=1892214979]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_agfs1")
+metadata/_custom_type_script = "uid://slp12w6o1438"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2020631675]
+shape = SubResource("CapsuleShape3D_7pfmu")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1131040351]
+material_override = SubResource("StandardMaterial3D_85g3d")
+mesh = SubResource("CapsuleMesh_klnei")
+
+[node name="Lantern" type="OmniLight3D" parent="." unique_id=234091874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shadow_enabled = true
+omni_range = 15.0
+
+[node name="GroundedState" type="Node" parent="." unique_id=2069649344 node_paths=PackedStringArray("next_states")]
+script = ExtResource("2_lrhn5")
+grounded_damp = Vector3(20, 5, 20)
+next_states = [NodePath("../WalkState")]
+is_active = true
+metadata/_custom_type_script = "uid://dix26xpi445nf"
+
+[node name="WalkState" type="Node" parent="." unique_id=5663246]
+script = ExtResource("3_my7n2")
+move_force = 100.0
+metadata/_custom_type_script = "uid://b45nq3u7b3aee"

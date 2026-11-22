@@ -1,0 +1,170 @@
+[gd_scene format=3 uid="uid://cfji5fbmv8dw0"]
+
+[ext_resource type="Script" uid="uid://250q2joq86qt" path="res://logical/components/Walker.cs" id="1_2hyy3"]
+[ext_resource type="PackedScene" uid="uid://b52yiu3816vao" path="res://assets/character.blend" id="2_0dpix"]
+[ext_resource type="Script" uid="uid://bfmmxl5nchy2e" path="res://logical/state_machine/WalkerHSM.cs" id="6_0lw5n"]
+[ext_resource type="Script" uid="uid://bp3r7fvnh0efc" path="res://logical/network/PlayerNetwork.cs" id="7_a5ia6"]
+[ext_resource type="Script" uid="uid://cw1c50g2466u0" path="res://logical/components/orbital_camera.gd" id="8_0dpix"]
+[ext_resource type="Script" uid="uid://b3jyiyu6rx1q6" path="res://logical/user/user_walker_controller.gd" id="9_0dpix"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2hyy3"]
+friction = 0.0
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0dpix"]
+animation = &"Fall"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2hyy3"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_irmqu"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7eonc"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_50cep"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"Airborne"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_8yvht"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"Walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lagn4"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"Airborne"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_x8k1v"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"!Walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ih8y6"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"Grounded"
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_8yvht"]
+states/Fall/node = SubResource("AnimationNodeAnimation_0dpix")
+states/Fall/position = Vector2(445.2, 78.40001)
+states/Idle/node = SubResource("AnimationNodeAnimation_2hyy3")
+states/Idle/position = Vector2(311.6, 78.4)
+states/Start/position = Vector2(185.59999, 78.68801)
+states/Walk/node = SubResource("AnimationNodeAnimation_irmqu")
+states/Walk/position = Vector2(312.08002, 181.6)
+transitions = ["Start", "Idle", SubResource("AnimationNodeStateMachineTransition_7eonc"), "Idle", "Fall", SubResource("AnimationNodeStateMachineTransition_50cep"), "Idle", "Walk", SubResource("AnimationNodeStateMachineTransition_8yvht"), "Walk", "Fall", SubResource("AnimationNodeStateMachineTransition_lagn4"), "Walk", "Idle", SubResource("AnimationNodeStateMachineTransition_x8k1v"), "Fall", "Idle", SubResource("AnimationNodeStateMachineTransition_ih8y6")]
+graph_offset = Vector2(-70, 9.451497)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0dpix"]
+radius = 0.35
+height = 1.5
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_0dpix"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("AnimationTree:parameters/conditions/!Walk")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimationTree:parameters/conditions/Airborne")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath("AnimationTree:parameters/conditions/Grounded")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath("AnimationTree:parameters/conditions/Walk")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+properties/5/path = NodePath(".:rotation")
+properties/5/spawn = true
+properties/5/replication_mode = 1
+
+[node name="Character" type="RigidBody3D" unique_id=563909927 node_paths=PackedStringArray("Animation")]
+physics_material_override = SubResource("PhysicsMaterial_2hyy3")
+script = ExtResource("1_2hyy3")
+Animation = NodePath("character/AnimationPlayer")
+JumpForce = 5.0
+CheckDistance = 1.0
+metadata/_custom_type_script = "uid://250q2joq86qt"
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=152168622]
+root_node = NodePath("../character")
+tree_root = SubResource("AnimationNodeStateMachine_8yvht")
+anim_player = NodePath("../character/AnimationPlayer")
+parameters/conditions/!Walk = false
+parameters/conditions/Airborne = false
+parameters/conditions/Grounded = false
+parameters/conditions/Walk = false
+
+[node name="HandAttachment" type="BoneAttachment3D" parent="." unique_id=1237131996]
+transform = Transform3D(-8.344623e-07, -0.2333733, -0.9723872, 5.2898946e-07, -0.97238714, 0.23337331, -0.99999684, -3.5017723e-07, 7.152556e-07, -0.25499997, 1, 0)
+bone_name = "RightHandBone"
+bone_idx = 6
+use_external_skeleton = true
+external_skeleton = NodePath("../character/Armature/Skeleton3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2020631675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("CapsuleShape3D_0dpix")
+
+[node name="character" parent="." unique_id=1875773501 instance=ExtResource("2_0dpix")]
+
+[node name="Skeleton3D" parent="character/Armature" parent_id_path=PackedInt32Array(1875773501, 1544189011) index="0" unique_id=1098728015]
+bones/0/rotation = Quaternion(-0.7071065, 0, 0.7071072, 0)
+bones/1/rotation = Quaternion(-0.7071066, 0, 0.70710707, 0)
+bones/6/rotation = Quaternion(-0.7022083, 0.08308533, 0.7022088, 0.08308564)
+
+[node name="LeftLegBone" parent="character/Armature/Skeleton3D" index="0" unique_id=1990611929]
+transform = Transform3D(-1.0728836e-06, 0, -1, 0, -0.99999994, 0, -1, 0, 9.536743e-07, 0.125, 0.5, 0)
+
+[node name="RightArmBone" parent="character/Armature/Skeleton3D" index="4" unique_id=295742695]
+transform = Transform3D(-8.344623e-07, -0.2333733, -0.9723872, 5.2898946e-07, -0.97238714, 0.23337331, -0.99999684, -3.5017723e-07, 7.152556e-07, -0.25499997, 1, 0)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=10608864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+visible = false
+layers = 3
+light_color = Color(0.9098039, 0.88235295, 0.68235296, 1)
+light_cull_mask = 4293918723
+shadow_enabled = true
+shadow_blur = 2.0
+shadow_caster_mask = 4293918723
+omni_range = 15.0
+
+[node name="WalkerHSM" type="Node" parent="." unique_id=956766154 node_paths=PackedStringArray("walker", "AnimationMachine")]
+script = ExtResource("6_0lw5n")
+walker = NodePath("..")
+AnimationMachine = NodePath("../AnimationTree")
+NegationPrefix = "!"
+metadata/_custom_type_script = "uid://bfmmxl5nchy2e"
+
+[node name="PlayerNetwork" type="Node" parent="." unique_id=811140519 node_paths=PackedStringArray("Walker", "Hsm", "Camera")]
+script = ExtResource("7_a5ia6")
+Walker = NodePath("..")
+Hsm = NodePath("../WalkerHSM")
+Camera = NodePath("../OrbitalCamera")
+metadata/_custom_type_script = "uid://bp3r7fvnh0efc"
+
+[node name="OrbitalCamera" type="Camera3D" parent="." unique_id=1932503065]
+transform = Transform3D(1, 0, 0, 0, 0.76604444, 0.6427876, 0, -0.6427876, 0.76604444, 0, 16.069689, 19.151112)
+fov = 30.0
+script = ExtResource("8_0dpix")
+offset = Vector3(0, 0, 25)
+angle = Vector3(-40, 0, 0)
+metadata/_custom_type_script = "uid://cw1c50g2466u0"
+
+[node name="VoxelViewer" type="VoxelViewer" parent="OrbitalCamera" unique_id=454046136]
+
+[node name="UserWalkerController" type="Node" parent="." unique_id=511635187 node_paths=PackedStringArray("camera", "walker")]
+script = ExtResource("9_0dpix")
+camera = NodePath("../OrbitalCamera")
+walker = NodePath("..")
+metadata/_custom_type_script = "uid://b3jyiyu6rx1q6"
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2004708620]
+replication_config = SubResource("SceneReplicationConfig_0dpix")
+
+[editable path="character"]

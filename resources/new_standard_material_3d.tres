@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://2pb6p5aea3h1"]
+
+[ext_resource type="Texture2D" uid="uid://bn1m4exf840pv" path="res://assets/textures/voxel_texture.png" id="1_yo37p"]
+
+[resource]
+albedo_texture = ExtResource("1_yo37p")
+texture_filter = 0

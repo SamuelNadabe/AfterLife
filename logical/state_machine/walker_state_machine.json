@@ -1,0 +1,26 @@
+{
+	"StateTransition": {
+		"Idle": {
+			"Grounded": {
+				"Walk": {},
+				"Jump": {},
+			},
+			"Airborne": {
+				"Fall": {}
+			}
+		},
+	},
+	"StateAction": {
+		"Grounde"  : "../:Grounded",
+		"Airborne" : "../:Airborne",
+		"Walk"     : "../:Walk",
+		"Fall"     : "../:Fall",
+		"Jump"     : "../:Jump"
+	},
+	"StateRule": {
+		"Walk"     : "../:WantMove",
+		"Jump"     : "../:WantJump",
+		"Grounded" : "../:IsOnFloor",
+		"Airborne" : "../:IsOnAir"
+	}
+};

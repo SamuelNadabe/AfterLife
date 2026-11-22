@@ -1,0 +1,11 @@
+{
+	"Transition": {
+		"Idle": [
+			"HelloWorld"
+		],
+		"HelloWorld": []
+	},
+	"Methods": {
+		"HelloWorld": "../BetaComp:hello_world"
+	}
+}

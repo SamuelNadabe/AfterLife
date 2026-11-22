@@ -1,0 +1,31 @@
+[gd_resource type="Theme" format=3 uid="uid://lkg83wac7aij"]
+
+[ext_resource type="FontFile" uid="uid://c78bfxcqokw1o" path="res://assets/silkscreen/Silkscreen-Regular.ttf" id="1_d4nwg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6fi6k"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3owqy"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[resource]
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/fonts/font = ExtResource("1_d4nwg")
+Button/styles/hover = SubResource("StyleBoxFlat_6fi6k")
+Button/styles/normal = SubResource("StyleBoxFlat_3owqy")
+Button/styles/pressed = SubResource("StyleBoxFlat_3owqy")
+Label/fonts/font = ExtResource("1_d4nwg")
